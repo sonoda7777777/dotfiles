@@ -47,6 +47,10 @@ jobs:
             +'lua if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg .. "\n") vim.cmd("cquit 1") end' \
             +qa 2> stderr.log || { cat stderr.log; exit 1; }
           if [ -s stderr.log ]; then cat stderr.log; exit 1; fi
+          ms=$(awk '/--- NVIM STARTED ---/ { t = $1 } END { print t }' startuptime.log)
+          echo "startup: ${ms} ms"
+          if [ -z "$ms" ]; then echo "startup time not found"; exit 1; fi
+          awk -v t="$ms" 'BEGIN { exit !(t <= 300) }' || { echo "startup time exceeds 300 ms"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
