@@ -1,0 +1,55 @@
+name: Neovim config test
+
+on:
+  push:
+    paths:
+      - "nvim/**"
+      - ".github/workflows/nvim.yml"
+  pull_request:
+    paths:
+      - "nvim/**"
+      - ".github/workflows/nvim.yml"
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      XDG_CONFIG_HOME: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+
+      - name: Set XDG dirs
+        run: |
+          echo "XDG_DATA_HOME=${{ runner.temp }}/data"   >> "$GITHUB_ENV"
+          echo "XDG_STATE_HOME=${{ runner.temp }}/state" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=${{ runner.temp }}/cache" >> "$GITHUB_ENV"
+
+      - name: Install plugins
+        run: |
+          nvim --headless "+Lazy! sync" +qa 2> install.log || { cat install.log; exit 1; }
+          if [ -s install.log ]; then cat install.log; exit 1; fi
+
+      - name: Startup check
+        run: |
+          nvim --headless --startuptime startuptime.log \
+            +'lua if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg .. "\n") vim.cmd("cquit 1") end' \
+            +qa 2> stderr.log || { cat stderr.log; exit 1; }
+          if [ -s stderr.log ]; then cat stderr.log; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startuptime-${{ matrix.os }}
+          path: startuptime.log
