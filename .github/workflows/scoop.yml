@@ -16,11 +16,13 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      COMMITTED: ${{ runner.temp }}/committed.json
-      OUT: ${{ runner.temp }}/out.json
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set paths
+        run: |
+          echo "COMMITTED=${{ runner.temp }}/committed.json" >> "$GITHUB_ENV"
+          echo "OUT=${{ runner.temp }}/out.json"             >> "$GITHUB_ENV"
 
       - name: Keep committed scoopfile.json
         run: cp scoop/scoopfile.json "$COMMITTED"
