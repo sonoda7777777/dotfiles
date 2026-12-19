@@ -15,6 +15,39 @@ Usage: $(basename "$0") [-i|--install <app>... | -u|--uninstall <app>...]
 EOF
 }
 
+scoop_root() {
+  if [ -n "${SCOOP:-}" ]; then
+    cygpath -u "$SCOOP"
+  else
+    echo "$HOME/scoop"
+  fi
+}
+
+is_installed() {
+  local name="${1##*/}"
+  name="${name%%@*}"
+  [ -d "$(scoop_root)/apps/$name/current" ]
+}
+
+verify() {
+  local cmd="$1" failed=0 app
+  shift
+  for app in "$@"; do
+    case "$app" in -*) continue ;; esac
+    if [ "$cmd" = install ] && ! is_installed "$app"; then
+      echo "インストールに失敗しました: $app" >&2
+      failed=1
+    elif [ "$cmd" = uninstall ] && is_installed "$app"; then
+      echo "アンインストールに失敗しました: $app" >&2
+      failed=1
+    fi
+  done
+  if [ "$failed" -ne 0 ]; then
+    echo "scoopfile.json は更新しません" >&2
+    exit 1
+  fi
+}
+
 export_scoopfile() {
   local tmp
   tmp="$(mktemp)"
@@ -41,7 +74,8 @@ case "${1:-}" in
       *) cmd=uninstall ;;
     esac
     shift
-    scoop "$cmd" "$@"
+    scoop "$cmd" "$@" || true
+    verify "$cmd" "$@"
     ;;
   -h|--help)
     usage

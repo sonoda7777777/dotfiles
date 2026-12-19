@@ -1,0 +1,76 @@
+name: Scoop script test
+
+on:
+  push:
+    paths:
+      - "scoop/**"
+      - ".github/workflows/scoop.yml"
+  pull_request:
+    paths:
+      - "scoop/**"
+      - ".github/workflows/scoop.yml"
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      COMMITTED: ${{ runner.temp }}/committed.json
+      OUT: ${{ runner.temp }}/out.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Keep committed scoopfile.json
+        run: cp scoop/scoopfile.json "$COMMITTED"
+
+      - name: "Test 1: arguments"
+        run: |
+          ./scoop/scoop.sh -h
+          if ./scoop/scoop.sh -i; then echo "-i without app should fail"; exit 1; fi
+          if ./scoop/scoop.sh --bogus; then echo "unknown option should fail"; exit 1; fi
+
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: "Test 4: import committed scoopfile.json"
+        run: |
+          scoop import "$COMMITTED"
+          missing=0
+          for app in $(python -c "import json,sys; print(' '.join(a['Name'] for a in json.load(open(sys.argv[1], encoding='utf-8'))['apps']))" "$COMMITTED"); do
+            if [ -d "$HOME/scoop/apps/$app/current" ]; then
+              echo "ok: $app"
+            else
+              echo "missing: $app"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: "Test 2: export"
+        run: |
+          SCOOPFILE="$OUT" ./scoop/scoop.sh
+          python -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); assert 'buckets' in d and 'apps' in d" "$OUT"
+
+      - name: "Test 3: install / uninstall"
+        run: |
+          has_app() {
+            python -c "import json,sys; sys.exit(0 if any(a['Name'] == sys.argv[2] for a in json.load(open(sys.argv[1], encoding='utf-8'))['apps']) else 1)" "$OUT" "$1"
+          }
+          SCOOPFILE="$OUT" ./scoop/scoop.sh -i jq
+          has_app jq || { echo "jq not in scoopfile.json after install"; exit 1; }
+          SCOOPFILE="$OUT" ./scoop/scoop.sh -u jq
+          if has_app jq; then echo "jq still in scoopfile.json after uninstall"; exit 1; fi
+          cp "$OUT" before.json
+          if SCOOPFILE="$OUT" ./scoop/scoop.sh -i no-such-app-xyz123; then
+            echo "installing a missing app should fail"; exit 1
+          fi
+          cmp before.json "$OUT" || { echo "scoopfile.json changed after failed install"; exit 1; }
+
+      - name: Committed scoopfile.json is untouched
+        run: git diff --exit-code scoop/scoopfile.json
