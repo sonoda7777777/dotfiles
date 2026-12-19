@@ -1,0 +1,61 @@
+{
+    "buckets": [
+        {
+            "Name": "main",
+            "Source": "https://github.com/ScoopInstaller/Main.git",
+            "Updated": {
+                "value": "\/Date(1797683125000)\/",
+                "DisplayHint": 2,
+                "DateTime": "2026年12月19日 21:25:25"
+            },
+            "Manifests": 1760
+        },
+        {
+            "Name": "extras",
+            "Source": "https://github.com/ScoopInstaller/Extras",
+            "Updated": {
+                "value": "\/Date(1797683142000)\/",
+                "DisplayHint": 2,
+                "DateTime": "2026年12月19日 21:25:42"
+            },
+            "Manifests": 2484
+        }
+    ],
+    "apps": [
+        {
+            "Name": "btop",
+            "Version": "1.0.5",
+            "Source": "main",
+            "Updated": "\/Date(1790888914785)\/",
+            "Info": ""
+        },
+        {
+            "Name": "glow",
+            "Version": "3.0.0",
+            "Source": "main",
+            "Updated": "\/Date(1795414559145)\/",
+            "Info": ""
+        },
+        {
+            "Name": "go",
+            "Version": "1.27.5",
+            "Source": "main",
+            "Updated": "\/Date(1797644881046)\/",
+            "Info": ""
+        },
+        {
+            "Name": "lazygit",
+            "Version": "0.60.0",
+            "Source": "extras",
+            "Updated": "\/Date(1773605281201)\/",
+            "Info": ""
+        },
+        {
+            "Name": "sshs",
+            "Version": "4.8.0",
+            "Source": "extras",
+            "Updated": "\/Date(1791204268900)\/",
+            "Info": ""
+        }
+    ]
+}
