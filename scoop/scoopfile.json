@@ -4,19 +4,19 @@
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main.git",
             "Updated": {
-                "value": "\/Date(1797683125000)\/",
+                "value": "\/Date(1797740641000)\/",
                 "DisplayHint": 2,
-                "DateTime": "2026年12月19日 21:25:25"
+                "DateTime": "2026年12月20日 13:24:01"
             },
-            "Manifests": 1760
+            "Manifests": 1761
         },
         {
             "Name": "extras",
             "Source": "https://github.com/ScoopInstaller/Extras",
             "Updated": {
-                "value": "\/Date(1797683142000)\/",
+                "value": "\/Date(1797727146000)\/",
                 "DisplayHint": 2,
-                "DateTime": "2026年12月19日 21:25:42"
+                "DateTime": "2026年12月20日 9:39:06"
             },
             "Manifests": 2484
         }
@@ -27,6 +27,13 @@
             "Version": "1.0.5",
             "Source": "main",
             "Updated": "\/Date(1790888914785)\/",
+            "Info": ""
+        },
+        {
+            "Name": "gh",
+            "Version": "2.108.0",
+            "Source": "main",
+            "Updated": "\/Date(1797741640526)\/",
             "Info": ""
         },
         {
